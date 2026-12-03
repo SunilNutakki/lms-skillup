@@ -1,0 +1,95 @@
+
+<div class="interview-dashboard">
+
+  <div class="page-header">
+    <div>
+      <h2>Interview Preparation Bank</h2>
+      <p>Create, manage and organize interview questions and answers.</p>
+    </div>
+
+    <div class="header-actions">
+      <select [(ngModel)]="selectedPeriod">
+        <option>Last 7 Days</option>
+        <option>Last 30 Days</option>
+        <option>Last 90 Days</option>
+      </select>
+
+      <button class="primary-btn" (click)="onCreateQuestion()">
+        + Create Question
+      </button>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card" *ngFor="let metric of metrics">
+      <div class="metric-icon">{{ metric.icon }}</div>
+      <div>
+        <h3>{{ metric.value | number }}</h3>
+        <p>{{ metric.label }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+
+    <section class="dashboard-card technology-card">
+      <div class="card-header">
+        <h3>Questions by Technology</h3>
+      </div>
+
+      <div class="technology-list">
+        <div class="technology-item"
+             *ngFor="let tech of technologies">
+
+          <div class="technology-info">
+            <span>{{ tech.name }}</span>
+            <strong>{{ tech.percentage }}%</strong>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill"
+                 [style.width.%]="tech.percentage">
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard-card recent-card">
+
+      <div class="card-header">
+        <h3>Recent Questions</h3>
+
+        <button class="text-btn" (click)="onViewQuestions()">
+          View All →
+        </button>
+      </div>
+
+      <div class="question-list">
+
+        <div class="question-item"
+             *ngFor="let question of recentQuestions">
+
+          <div class="question-details">
+            <strong>{{ question.question }}</strong>
+            <small>
+              {{ question.technology }} · {{ question.difficulty }}
+            </small>
+          </div>
+
+          <span class="status"
+                [class.published]="question.status === 'Published'"
+                [class.draft]="question.status === 'Draft'">
+            {{ question.status }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
