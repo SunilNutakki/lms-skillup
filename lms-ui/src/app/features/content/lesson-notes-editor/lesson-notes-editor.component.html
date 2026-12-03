@@ -1,0 +1,343 @@
+
+<div class="notes-editor-page">
+
+  <header class="editor-header">
+    <div class="page-heading">
+      <div class="heading-icon">
+        <i class="pi pi-file-edit"></i>
+      </div>
+      <div>
+        <h1>Create Lesson Notes</h1>
+        <p>Prepare structured notes for the selected lesson</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span class="draft-badge" [class.unsaved-badge]="hasUnsavedChanges">{{ hasUnsavedChanges ? 'Unsaved' : 'Draft' }}</span>
+      <span class="saved-text">{{ savedText }}</span>
+
+      <button type="button" class="action-button secondary" (click)="saveAsDraft()" [disabled]="savingMaterial">
+        <i class="pi pi-file"></i> {{ savingMaterial ? 'Saving...' : 'Save as Draft' }}
+      </button>
+
+      <button type="button" class="action-button secondary" (click)="previewLesson()">
+        <i class="pi pi-eye"></i> Preview
+      </button>
+
+      <button type="button" class="action-button primary" (click)="publishLesson()">
+        <i class="pi pi-send"></i> Publish
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="statusMessage" class="status-message"
+       [class.success]="statusType === 'success'"
+       [class.info]="statusType === 'info'">
+    <i [class]="statusType === 'success' ? 'pi pi-check-circle' : 'pi pi-info-circle'"></i>
+    {{ statusMessage }}
+    <button (click)="statusMessage = ''">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <div class="editor-workspace">
+
+    <!-- LEFT CONTENT BLOCK PANEL -->
+    <aside class="block-sidebar">
+      <div class="sidebar-title">Add Content Block</div>
+
+      <div class="block-options">
+        <button *ngFor="let option of blockOptions"
+                class="block-option"
+                type="button"
+                (click)="addBlock(option)">
+          <span class="option-icon">
+            <i [class]="option.icon"></i>
+          </span>
+          <span class="option-label">
+            <strong>{{ option.label }}</strong>
+            <small>{{ option.description }}</small>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER EDITOR -->
+    <main class="editor-main">
+
+      <div class="lesson-fields">
+        <div class="form-field">
+          <label for="courseId">Course <span>*</span></label>
+          <select id="courseId" name="courseId" [(ngModel)]="selectedCourseId"
+                  (ngModelChange)="onCourseChange($event)" [disabled]="loadingCourses">
+            <option [ngValue]="null">{{ loadingCourses ? 'Loading courses...' : 'Select a course' }}</option>
+            <option *ngFor="let course of courses" [ngValue]="course.courseId">{{ course.courseName }}</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="moduleId">Module <span>*</span></label>
+          <select id="moduleId" name="moduleId" [(ngModel)]="selectedModuleId" (ngModelChange)="onModuleChange($event)"
+                  [disabled]="!selectedCourseId || loadingModules || modules.length === 0">
+            <option [ngValue]="null">{{ loadingModules ? 'Loading modules...' : selectedCourseId ? (modules.length ? 'Select a module' : 'No modules for this course') : 'Select a course first' }}</option>
+            <option *ngFor="let module of modules" [ngValue]="module.moduleId">{{ module.moduleName }}</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Lesson Title <span>*</span></label>
+          <input type="text" [(ngModel)]="lessonTitle"
+                 placeholder="Enter lesson title">
+        </div>
+
+        <div class="form-field">
+          <label>Material Type</label>
+          <select [(ngModel)]="materialType">
+            <option value="STRUCTURED_NOTES">Structured Notes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="editor-toolbar">
+        <button type="button" title="Undo" aria-label="Undo" [disabled]="!canUndo" (click)="undo()"><i class="pi pi-undo"></i></button>
+        <button type="button" title="Redo" aria-label="Redo" [disabled]="!canRedo" (click)="redo()"><i class="pi pi-replay"></i></button>
+        <span class="toolbar-divider"></span>
+        <button type="button" (click)="addBlock(blockOptions[5])">
+          <i class="pi pi-code"></i>
+        </button>
+        <button type="button" (click)="addBlock(blockOptions[6])">
+          <i class="pi pi-table"></i>
+        </button>
+      </div>
+
+      <div class="content-block-list">
+
+        <div *ngFor="let block of blocks; let i = index"
+             class="content-block" [class.dragging]="draggingBlockIndex === i" [class.drop-target]="dropTargetIndex === i"
+             (dragover)="onBlockDragOver(i, $event)" (drop)="onBlockDrop(i, $event)">
+
+          <div class="block-controls">
+            <i class="pi pi-grip-vertical drag-handle" draggable="true" title="Drag to reorder"
+               (dragstart)="onBlockDragStart(i, $event)" (dragend)="finishBlockDrag()"></i>
+            <span class="block-type">{{ block.type }}</span>
+
+            <div class="block-actions">
+              <button title="Move up" [disabled]="i === 0"
+                      (click)="moveBlock(i, -1)">
+                <i class="pi pi-arrow-up"></i>
+              </button>
+              <button title="Move down" [disabled]="i === blocks.length - 1"
+                      (click)="moveBlock(i, 1)">
+                <i class="pi pi-arrow-down"></i>
+              </button>
+              <button title="Duplicate" (click)="duplicateBlock(i)">
+                <i class="pi pi-copy"></i>
+              </button>
+              <button title="Delete" class="delete-button"
+                      (click)="deleteBlock(i)">
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="block-editor">
+
+            <ng-container *ngIf="block.type === 'H1' || block.type === 'H2'">
+              <input class="heading-input"
+                     [class.main-heading]="block.type === 'H1'"
+                     [class.sub-heading]="block.type === 'H2'"
+                     [(ngModel)]="block.title"
+                     placeholder="Enter heading">
+
+              <textarea *ngIf="block.type === 'H2'"
+                        [(ngModel)]="block.content"
+                        rows="3"
+                        placeholder="Write section explanation...">
+              </textarea>
+            </ng-container>
+
+            <textarea *ngIf="block.type === 'PARAGRAPH'"
+                      [(ngModel)]="block.content"
+                      rows="4"
+                      placeholder="Write paragraph...">
+            </textarea>
+
+            <ng-container *ngIf="block.type === 'BULLET_LIST' ||
+                                 block.type === 'NUMBERED_LIST' ||
+                                 block.type === 'TAKEAWAYS'">
+              <input class="block-title-input"
+                     [(ngModel)]="block.title"
+                     placeholder="Block title">
+              <textarea [(ngModel)]="block.content"
+                        rows="4"
+                        placeholder="Enter one item per line...">
+              </textarea>
+              <small class="field-hint">Enter each item on a separate line.</small>
+            </ng-container>
+
+            <ng-container *ngIf="block.type === 'CODE'">
+              <input class="block-title-input"
+                     [(ngModel)]="block.title"
+                     placeholder="Code example title">
+
+              <div class="code-editor-header">
+                <span>Code Example</span>
+                <select [(ngModel)]="block.language">
+                  <option value="java">Java</option>
+                  <option value="javascript">JavaScript</option>
+                  <option value="typescript">TypeScript</option>
+                  <option value="sql">SQL</option>
+                  <option value="text">Plain Text</option>
+                </select>
+              </div>
+
+              <textarea class="code-textarea"
+                        [(ngModel)]="block.content"
+                        rows="9"
+                        spellcheck="false"
+                        placeholder="Write code here...">
+              </textarea>
+            </ng-container>
+
+            <ng-container *ngIf="block.type === 'NOTE' ||
+                                 block.type === 'TIP' ||
+                                 block.type === 'QUOTE'">
+              <input class="block-title-input"
+                     [(ngModel)]="block.title"
+                     placeholder="Enter title">
+              <textarea [(ngModel)]="block.content"
+                        rows="3"
+                        placeholder="Enter content...">
+              </textarea>
+            </ng-container>
+
+            <ng-container *ngIf="block.type === 'TABLE'">
+              <input class="block-title-input"
+                     [(ngModel)]="block.title"
+                     placeholder="Table title">
+              <textarea [(ngModel)]="block.content"
+                        rows="5"
+                        placeholder="Feature | Description">
+              </textarea>
+              <small class="field-hint">
+                Use | to separate columns and a new line for each row.
+              </small>
+            </ng-container>
+
+            <ng-container *ngIf="block.type === 'IMAGE'">
+              <input class="block-title-input"
+                     [(ngModel)]="block.title"
+                     placeholder="Image description">
+              <input type="text"
+                     [(ngModel)]="block.content"
+                     placeholder="Image URL">
+            </ng-container>
+
+          </div>
+        </div>
+
+        <div *ngIf="blocks.length === 0" class="empty-editor">
+          <i class="pi pi-file-edit"></i>
+          <h3>Start creating your lesson</h3>
+          <p>Select a content block from the left panel.</p>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- RIGHT LIVE PREVIEW -->
+    <aside class="preview-sidebar">
+      <div class="preview-header">
+        <span><i class="pi pi-eye"></i> Live Preview (Learner View)</span>
+        <i class="pi pi-desktop"></i>
+      </div>
+
+      <div class="preview-content">
+        <ng-container *ngTemplateOutlet="learnerPreview"></ng-container>
+      </div>
+    </aside>
+
+  </div>
+
+  <ng-template #learnerPreview>
+    <div class="preview-context" *ngIf="selectedCourse || selectedModule">
+      <span *ngIf="selectedCourse">{{ selectedCourse.courseName }}</span>
+      <i *ngIf="selectedCourse && selectedModule" class="pi pi-angle-right"></i>
+      <span *ngIf="selectedModule">{{ selectedModule.moduleName }}</span>
+    </div>
+    <h1 *ngIf="lessonTitle.trim()">{{ lessonTitle }}</h1>
+    <p *ngIf="!hasPreviewContent()" class="preview-empty-message">Your lesson preview will appear here as you add content.</p>
+
+    <ng-container *ngFor="let block of blocks">
+      <h2 *ngIf="(block.type === 'H1' || block.type === 'H2') && block.title.trim()" class="preview-heading">
+        {{ block.title }}
+      </h2>
+
+      <p *ngIf="block.type === 'H2' && block.content.trim()" class="preview-paragraph">{{ block.content }}</p>
+
+      <p *ngIf="block.type === 'PARAGRAPH' && block.content.trim()" class="preview-paragraph">{{ block.content }}</p>
+
+      <ul *ngIf="(block.type === 'BULLET_LIST' || block.type === 'TAKEAWAYS') && contentLines(block.content).length" class="preview-list">
+        <li *ngFor="let line of contentLines(block.content)">{{ line }}</li>
+      </ul>
+
+      <ol *ngIf="block.type === 'NUMBERED_LIST' && contentLines(block.content).length" class="preview-list">
+        <li *ngFor="let line of contentLines(block.content)">{{ line }}</li>
+      </ol>
+
+      <div *ngIf="block.type === 'CODE' && block.content.trim()" class="preview-code">
+        <div class="code-label">{{ block.language || 'text' }}</div>
+        <pre><code>{{ block.content }}</code></pre>
+      </div>
+
+      <div *ngIf="block.type === 'NOTE' && (block.title.trim() || block.content.trim())" class="preview-callout note">
+        <i class="pi pi-info-circle"></i>
+        <div><strong *ngIf="block.title.trim()">{{ block.title }}</strong><p *ngIf="block.content.trim()">{{ block.content }}</p></div>
+      </div>
+
+      <div *ngIf="block.type === 'TIP' && (block.title.trim() || block.content.trim())" class="preview-callout tip">
+        <i class="pi pi-lightbulb"></i>
+        <div><strong *ngIf="block.title.trim()">{{ block.title }}</strong><p *ngIf="block.content.trim()">{{ block.content }}</p></div>
+      </div>
+
+      <blockquote *ngIf="block.type === 'QUOTE' && block.content.trim()" class="preview-quote">{{ block.content }}</blockquote>
+
+      <div *ngIf="block.type === 'TABLE' && (block.title.trim() || block.content.trim())" class="preview-table-wrapper">
+        <h3 *ngIf="block.title.trim()">{{ block.title }}</h3>
+        <table *ngIf="block.content.trim()" class="preview-table"><tbody>
+          <tr *ngFor="let line of contentLines(block.content); let rowIndex = index">
+            <td *ngFor="let cell of line.split('|')" [class.table-header]="rowIndex === 0">{{ cell.trim() }}</td>
+          </tr>
+        </tbody></table>
+      </div>
+
+      <figure *ngIf="block.type === 'IMAGE' && block.content.trim()" class="preview-image">
+        <img [src]="block.content" [alt]="block.title">
+        <figcaption>{{ block.title }}</figcaption>
+      </figure>
+    </ng-container>
+  </ng-template>
+
+  <div class="preview-modal-backdrop" *ngIf="previewOpen" [class.fullscreen-backdrop]="previewFullScreen" (click)="closePreview()">
+    <section class="preview-modal" [class.mobile-preview]="previewDevice === 'mobile'" [class.fullscreen-preview]="previewFullScreen"
+             role="dialog" aria-modal="true" aria-labelledby="previewModalTitle"
+             tabindex="0" (click)="$event.stopPropagation()" (keydown.escape)="closePreview()">
+      <header class="preview-modal-header">
+        <div><span id="previewModalTitle">Lesson Preview</span><small>Learner view</small></div>
+        <div class="preview-modal-actions">
+          <button type="button" title="Toggle desktop or mobile preview" [class.active]="previewDevice === 'mobile'" (click)="togglePreviewDevice()">
+            <i [class]="previewDevice === 'mobile' ? 'pi pi-mobile' : 'pi pi-desktop'"></i>
+            {{ previewDevice === 'mobile' ? 'Mobile' : 'Desktop' }}
+          </button>
+          <button type="button" [title]="previewFullScreen ? 'Exit full screen' : 'Full screen'" aria-label="Toggle full screen" (click)="togglePreviewFullScreen()">
+            <i [class]="previewFullScreen ? 'pi pi-window-minimize' : 'pi pi-window-maximize'"></i>
+          </button>
+          <button type="button" aria-label="Close preview" (click)="closePreview()"><i class="pi pi-times"></i></button>
+        </div>
+      </header>
+      <div class="preview-modal-body preview-content">
+        <ng-container *ngTemplateOutlet="learnerPreview"></ng-container>
+      </div>
+    </section>
+  </div>
+</div>

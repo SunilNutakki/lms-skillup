@@ -1,0 +1,212 @@
+
+<p-toast position="top-right"></p-toast>
+
+<div class="question-form-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Create Interview Question</h2>
+      <p>Add a question to your interview preparation bank.</p>
+    </div>
+
+    <button class="back-btn" type="button" (click)="cancel()">
+      ← Back to Dashboard
+    </button>
+  </div>
+
+  <!-- Main Editor -->
+  <div class="editor-layout">
+
+    <!-- LEFT PANEL -->
+    <aside class="editor-panel metadata-panel">
+
+      <div class="form-group">
+        <label>Technology <span>*</span></label>
+        <select [(ngModel)]="question.technology" name="technology">
+          <option value="">Select Technology</option>
+          <option *ngFor="let tech of technologies" [value]="tech">
+            {{ tech }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Topic <span>*</span></label>
+        <input
+          type="text"
+          name="topic"
+          [(ngModel)]="question.topic"
+          placeholder="Example: Collections">
+      </div>
+
+      <div class="form-group">
+        <label>Question Type <span>*</span></label>
+        <select name="questionType" [ngModel]="'Theory'" disabled>
+          <option value="Theory">Descriptive (Theory)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Difficulty Level <span>*</span></label>
+
+        <div class="difficulty-options">
+          <label>
+            <input type="radio" name="difficulty"
+              [(ngModel)]="question.difficulty" value="Beginner">
+            <span class="beginner">Beginner</span>
+          </label>
+
+          <label>
+            <input type="radio" name="difficulty"
+              [(ngModel)]="question.difficulty" value="Intermediate">
+            <span class="intermediate">Intermediate</span>
+          </label>
+
+          <label>
+            <input type="radio" name="difficulty"
+              [(ngModel)]="question.difficulty" value="Advanced">
+            <span class="advanced">Advanced</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="marks-grid">
+        <div class="form-group">
+          <label>Marks</label>
+          <input type="number" name="marks"
+            [(ngModel)]="question.marks" min="0">
+        </div>
+
+        <div class="form-group">
+          <label>Negative Marks</label>
+          <input type="number" name="negativeMarks"
+            [(ngModel)]="question.negativeMarks" min="0">
+        </div>
+      </div>
+
+      <label class="active-toggle">
+        <input type="checkbox" name="active"
+          [(ngModel)]="question.active">
+        <span>Active</span>
+      </label>
+
+    </aside>
+
+    <!-- CENTER PANEL -->
+    <main class="editor-panel main-editor">
+
+      <div class="form-group">
+        <label>Question <span>*</span></label>
+        <input
+          type="text"
+          class="question-title"
+          name="title"
+          [(ngModel)]="question.title"
+          placeholder="Enter your interview question...">
+      </div>
+
+      <div class="form-group">
+        <label>Question Description</label>
+        <textarea
+          name="description"
+          [(ngModel)]="question.description"
+          rows="3"
+          placeholder="Provide additional context or details...">
+        </textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Answer (Model Answer) <span>*</span></label>
+        <textarea
+          class="answer-editor"
+          name="expectedAnswer"
+          [(ngModel)]="question.expectedAnswer"
+          rows="7"
+          placeholder="Write the expected interview answer...">
+        </textarea>
+      </div>
+
+      <div class="form-group">
+        <div class="code-heading">
+          <label>Code Example</label>
+          <span class="language-label">Java</span>
+        </div>
+
+        <textarea
+          class="code-editor"
+          name="codeExample"
+          [(ngModel)]="question.codeExample"
+          rows="7"
+          placeholder="// Add your Java code example here...">
+        </textarea>
+      </div>
+
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="editor-panel additional-panel">
+
+      <div class="form-group">
+        <label>Explanation / Notes</label>
+        <textarea
+          name="explanation"
+          [(ngModel)]="question.explanation"
+          rows="5"
+          placeholder="Use cases, internal working and best practices...">
+        </textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Time Complexity</label>
+        <input
+          type="text"
+          name="timeComplexity"
+          [(ngModel)]="question.timeComplexity"
+          placeholder="Example: O(1)">
+      </div>
+
+      <div class="form-group">
+        <label>Space Complexity</label>
+        <input
+          type="text"
+          name="spaceComplexity"
+          [(ngModel)]="question.spaceComplexity"
+          placeholder="Example: O(n)">
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <div class="status-display">
+          <span class="status-dot"></span>
+          Draft
+        </div>
+        <small class="field-hint">
+          Publishing is controlled by the Publish action.
+        </small>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- Footer Actions -->
+  <div class="form-footer">
+    <button class="cancel-btn" type="button" (click)="cancel()">
+      Cancel
+    </button>
+
+    <button class="draft-btn" type="button" (click)="saveAsDraft()">
+      Save Draft
+    </button>
+
+    <button class="publish-btn" type="button"
+      (click)="publishQuestion()">
+      Publish
+    </button>
+  </div>
+
+</div>
+
+
+<p-toast position="top-right"></p-toast>

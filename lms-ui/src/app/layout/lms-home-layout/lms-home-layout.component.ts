@@ -29,14 +29,27 @@ export class LmsHomeLayoutComponent {
       { id: 'add-course', label: 'Add Course', icon: 'pi pi-plus-circle', routerLink: '/tutor/dashboard/courses/add' }
     ] },
     { id: 'modules', label: 'Modules', icon: 'pi pi-th-large', routerLink: '/tutor/dashboard/courses/modules' },
-    { id: 'learning-content', label: 'Learning Content', icon: 'pi pi-video', routerLink: '/admin/content/videos' },
+    // { id: 'learning-content', label: 'Learning Content', icon: 'pi pi-video', routerLink: '/admin/content/videos' },
     { id: 'practice', label: 'Practice Exercises', icon: 'pi pi-code', routerLink: '/admin/practice' },
     { id: 'interview-questions', label: 'Interview Questions', icon: 'pi pi-question-circle', routerLink: '/admin/interview-questions' },
     { id: 'quizzes', label: 'Quiz Management', icon: 'pi pi-list-check', routerLink: '/admin/quizzes' },
     { id: 'publish', label: 'Publish / Manage', icon: 'pi pi-send', routerLink: '/admin/publish' },
     { id: 'reports', label: 'Reports', icon: 'pi pi-chart-bar', routerLink: '/admin/reports' },
     { id: 'users', label: 'Users', icon: 'pi pi-users', routerLink: '/admin/users' },
-    { id: 'settings', label: 'Settings', icon: 'pi pi-cog', routerLink: '/admin/settings' }
+    { id: 'settings', label: 'Settings', icon: 'pi pi-cog', routerLink: '/admin/settings' },
+        {
+      id: 'learning-content',
+      label: 'Learning Content',
+      icon: 'pi pi-book',
+      routerLink: '/tutor/dashboard/content/editor'
+    },
+    {
+  id: 'interview-prep',
+  label: 'Interview Prep',
+  icon: 'pi pi-comments',
+  routerLink: '/tutor/dashboard/interview-prep/dashboard'
+},
+    
   ];
 
   toggleSidebar(): void {

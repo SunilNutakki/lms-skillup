@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { lessonEditorCanDeactivateGuard } from './features/content/lesson-notes-editor/lesson-editor-can-deactivate.guard';
 
 
 export const routes: Routes = [
@@ -30,7 +31,24 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/admin-dashboard/admin-dashboard.component')
             .then(m => m.AdminDashboardComponent)
-      },
+      }, {
+      path: 'content/editor',
+      loadComponent: () =>
+        import('./features/content/lesson-notes-editor/lesson-notes-editor.component')
+          .then(m => m.LessonNotesEditorComponent),
+      canDeactivate: [lessonEditorCanDeactivateGuard]
+    },
+    {
+  path: 'interview-prep/dashboard',
+  loadComponent: () =>
+    import('./features/tutor/interview-prep/dashboard/dashboard.component')
+      .then(m => m.DashboardComponent)
+},{
+  path: 'interview-prep/create',
+  loadComponent: () =>
+    import('./features/tutor/interview-prep/question-form/question-form.component')
+      .then(m => m.QuestionFormComponent)
+},
 
       // -------------------------------------------------------
       // Dashboard
@@ -87,7 +105,9 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/module/module-content/module-content.component')
                 .then(m => m.ModuleContentComponent)
-          }
+          },
+             
+              
 
         ]
       },
